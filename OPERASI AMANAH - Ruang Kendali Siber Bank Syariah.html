@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPERASI AMANAH: Ruang Kendali Siber Bank Syariah</title>
+  <!-- Google Fonts: Inter & JetBrains Mono untuk nuansa Command Center yang tajam -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEME: SYARIAH CYBER COMMAND CENTER
+       ========================================================================== */
+    :root {
+      --bg-deep: #0b1324;
+      --bg-navy: #14213d;
+      --bg-panel: #1a2947;
+      --bg-panel-elevated: #22355c;
+      --gold: #d4af37;
+      --gold-dim: #b08d57;
+      --gold-glow: rgba(212, 175, 55, 0.25);
+      --emerald: #10b981;
+      --emerald-dark: #065f46;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --red: #ef4444;
+      --red-dark: #7f1d1d;
+      --red-glow: rgba(239, 68, 68, 0.3);
+      --amber: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: rgba(212, 175, 55, 0.22);
+      --border-strong: rgba(212, 175, 55, 0.55);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(212, 175, 55, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 45%),
+        linear-gradient(180deg, #0b1324 0%, #0f1b33 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Mode Krisis Babak 3 */
+    body.crisis-mode {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(239, 68, 68, 0.22) 0%, transparent 55%),
+        linear-gradient(180deg, #1a0c14 0%, #0d172a 100%);
+    }
+
+    /* Container Utama */
+    .app-shell {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Screen Transitions */
+    .screen {
+      display: none;
+      animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseRed {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+
+    /* ==========================================================================
+       TOP BAR & AUDIO TOGGLE
+       ========================================================================== */
+    .top-utility {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+      background: rgba(20, 33, 61, 0.85);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    body.crisis-mode .brand-dot {
+      background: var(--red);
+      box-shadow: 0 0 10px var(--red);
+    }
+
+    .btn-mute {
+      background: rgba(20, 33, 61, 0.9);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 8px 14px;
+      min-height: 40px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn-mute:hover {
+      border-color: var(--gold);
+      background: var(--bg-panel);
+    }
+
+    /* ==========================================================================
+       CARDS & PANELS
+       ========================================================================== */
+    .panel {
+      background: rgba(20, 33, 61, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    h1.hero-title {
+      font-size: clamp(1.65rem, 4vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #ffffff 0%, #f5e2a8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    /* Briefing Indicators Grid */
+    .brief-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .brief-card {
+      background: rgba(11, 19, 36, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 3px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+    .brief-card h3 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brief-card p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Form Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .input-group input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      background: rgba(11, 19, 36, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-family: var(--font-sans);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .input-group input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px var(--gold-glow);
+    }
+
+    .inline-error {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    /* Primary & Action Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 50px;
+      padding: 12px 22px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+      width: 100%;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e5c158 0%, #b8912e 100%);
+      color: #0b1324;
+      box-shadow: 0 6px 20px rgba(212, 175, 55, 0.35);
+    }
+    .btn-gold:hover {
+      box-shadow: 0 8px 26px rgba(212, 175, 55, 0.5);
+      filter: brightness(1.05);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-strong);
+      color: var(--gold);
+    }
+    .btn-outline:hover {
+      background: rgba(212, 175, 55, 0.1);
+    }
+
+    /* ==========================================================================
+       HUD / GAME DASHBOARD
+       ========================================================================== */
+    .hud {
+      background: rgba(20, 33, 61, 0.95);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hud-mission-badge {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(11, 19, 36, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .stat-pill.score { color: var(--gold); border-color: var(--border-subtle); }
+    .stat-pill.streak { color: #38bdf8; }
+    .stat-pill.timer { color: var(--emerald); }
+    .stat-pill.timer.warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.5); }
+    .stat-pill.timer.expired { color: #fca5a5; border-color: rgba(239, 68, 68, 0.6); background: rgba(127, 29, 29, 0.4); }
+
+    /* 3 Indikator Hidup */
+    .meters-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    @media (max-width: 520px) {
+      .meters-grid { gap: 8px; }
+    }
+
+    .meter-box {
+      background: rgba(11, 19, 36, 0.65);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .meter-val {
+      font-family: var(--font-mono);
+      color: var(--text-main);
+      font-weight: 700;
+    }
+    .meter-track {
+      height: 7px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .meter-fill {
+      height: 100%;
+      width: 70%;
+      border-radius: 999px;
+      transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s ease;
+    }
+    .fill-amanah { background: var(--gold); }
+    .fill-kepatuhan { background: #38bdf8; }
+    .fill-dana { background: var(--emerald); }
+
+    /* Crisis Banner Babak 3 */
+    .crisis-banner {
+      display: none;
+      background: linear-gradient(90deg, #991b1b 0%, #dc2626 50%, #991b1b 100%);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      animation: pulseRed 1.8s infinite;
+    }
+    body.crisis-mode .crisis-banner {
+      display: block;
+    }
+
+    /* ==========================================================================
+       MISSION AREA & REALISTIC MOCKUPS
+       ========================================================================== */
+    .mission-card {
+      background: rgba(20, 33, 61, 0.94);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+    }
+
+    .mission-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .mockup-stage {
+      margin-bottom: 18px;
+    }
+
+    /* Mockup 1: WhatsApp Chat */
+    .mock-wa {
+      background: #0b141a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #222e35;
+      font-size: 0.88rem;
+    }
+    .mock-wa-header {
+      background: #202c33;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mock-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #0b1324;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      flex-shrink: 0;
+    }
+    .mock-wa-body {
+      padding: 14px;
+      background-image: radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+    .wa-bubble {
+      background: #202c33;
+      color: #e9edef;
+      padding: 10px 12px;
+      border-radius: 0 10px 10px 10px;
+      max-width: 92%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .wa-apk {
+      margin-top: 8px;
+      background: #111b21;
+      border: 1px solid #ef4444;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: #fca5a5;
+    }
+
+    /* Mockup 2: Poster QR */
+    .mock-poster {
+      background: linear-gradient(135deg, #134e4a 0%, #0f172a 100%);
+      border: 2px dashed var(--gold);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .mock-qr-box {
+      background: #fff;
+      color: #0f172a;
+      padding: 10px;
+      border-radius: 8px;
+      text-align: center;
+      min-width: 110px;
+    }
+    .mock-qr-svg {
+      width: 72px;
+      height: 72px;
+      margin: 0 auto 4px;
+      display: block;
+    }
+
+    /* Mockup 3: Email Inbox */
+    .mock-email {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      font-size: 0.86rem;
+    }
+    .mock-email-head {
+      background: #e2e8f0;
+      padding: 10px 14px;
+      border-bottom: 1px solid #cbd5e1;
+    }
+    .mock-email-body {
+      padding: 14px;
+    }
+    .mock-fake-btn {
+      display: inline-block;
+      margin-top: 10px;
+      background: #2563eb;
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+    }
+
+    /* Mockup 4-7: Proposal / Compliance Card */
+    .mock-proposal {
+      background: #0f172a;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      font-size: 0.88rem;
+    }
+    .mock-proposal-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+    .mock-checkbox-row {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    /* Mockup 8: Hijacked IG */
+    .mock-ig {
+      background: #000;
+      border: 1px solid #ef4444;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      font-size: 0.86rem;
+    }
+    .mock-ig-head {
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #262626;
+    }
+    .mock-ig-post {
+      padding: 16px;
+      background: linear-gradient(135deg, #450a0a 0%, #18181b 100%);
+      text-align: center;
+    }
+
+    /* Mockup 9 & 10: Crisis Console */
+    .mock-console {
+      background: #090d16;
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: #e2e8f0;
+    }
+    .console-line {
+      margin-bottom: 6px;
+    }
+    .console-line:last-child { margin-bottom: 0; }
+    .c-red { color: #f87171; }
+    .c-gold { color: #fbbf24; }
+    .c-green { color: #34d399; }
+
+    /* ==========================================================================
+       CHOICES & DECISION BUTTONS
+       ========================================================================== */
+    .question-text {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+    }
+
+    .choices-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      min-height: 54px;
+      text-align: left;
+      padding: 14px 16px;
+      background: rgba(11, 19, 36, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.18s ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: var(--bg-panel-elevated);
+      transform: translateY(-1px);
+    }
+    .choice-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(212, 175, 55, 0.15);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Babak 2 Binary Decision Buttons */
+    .binary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 500px) {
+      .binary-grid { grid-template-columns: 1fr; }
+    }
+
+    .btn-reject {
+      min-height: 60px;
+      background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%);
+      color: #fff;
+      border: 1px solid #f87171;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 14px;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-reject:hover { box-shadow: 0 6px 20px var(--red-glow); transform: translateY(-1px); }
+
+    .btn-approve {
+      min-height: 60px;
+      background: linear-gradient(135deg, #059669 0%, #065f46 100%);
+      color: #fff;
+      border: 1px solid #34d399;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 14px;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-approve:hover { box-shadow: 0 6px 20px var(--emerald-glow); transform: translateY(-1px); }
+
+    /* ==========================================================================
+       FEYNMAN FEEDBACK MODAL
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 20, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeSlideUp 0.25s ease;
+    }
+
+    .modal-card {
+      background: var(--bg-navy);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      max-width: 560px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-status {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+
+    .status-badge {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+    .status-badge.correct {
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+      border: 1px solid #10b981;
+    }
+    .status-badge.wrong {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid #ef4444;
+    }
+
+    .points-badge {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+
+    .delta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .delta-chip {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: rgba(11, 19, 36, 0.8);
+    }
+    .delta-pos { color: #34d399; }
+    .delta-neg { color: #f87171; }
+
+    .feynman-box {
+      background: rgba(11, 19, 36, 0.75);
+      border-left: 3px solid var(--gold);
+      padding: 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+    }
+    .feynman-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .law-tag {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.12);
+      color: #f3d778;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    /* ==========================================================================
+       RESULT / CERTIFICATE SCREEN
+       ========================================================================== */
+    .cert-card {
+      background: linear-gradient(160deg, #162444 0%, #0d172a 100%);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius-lg);
+      padding: 26px 22px;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .cert-rank {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(212, 175, 55, 0.18);
+      color: var(--gold);
+      border: 1px solid var(--gold);
+      margin: 10px 0;
+    }
+
+    .cert-score {
+      font-family: var(--font-mono);
+      font-size: clamp(2.4rem, 6vw, 3.2rem);
+      font-weight: 800;
+      color: #fff;
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    .cert-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0;
+      text-align: center;
+    }
+    @media (max-width: 500px) {
+      .cert-meta { grid-template-columns: 1fr; }
+    }
+    .cert-meta-item {
+      background: rgba(11, 19, 36, 0.7);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .cert-meta-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: block;
+    }
+    .cert-meta-val {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .eval-text {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      color: #d1fae5;
+      margin: 16px 0 20px;
+    }
+
+    .action-stack {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) {
+      .action-stack { grid-template-columns: 1fr; }
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--emerald-dark);
+      color: #fff;
+      border: 1px solid var(--emerald);
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    footer.app-footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      padding: 18px 0 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <div>
+      <!-- TOP UTILITY BAR -->
+      <header class="top-utility">
+        <div class="brand-chip">
+          <span class="brand-dot"></span>
+          <span>OPERASI AMANAH · COMMAND CENTER</span>
+        </div>
+        <button type="button" class="btn-mute" id="btn-mute" onclick="toggleMute()">
+          <span id="mute-icon">🔊</span> <span id="mute-text">Suara Aktif</span>
+        </button>
+      </header>
+
+      <!-- ================================================================
+           SCREEN 1: LAYAR PEMBUKA (BRIEFING & REGISTRASI)
+           ================================================================ -->
+      <section id="screen-start" class="screen active">
+        <div class="panel">
+          <span class="kicker">Simulasi Interaktif · Pemasaran Digital Perbankan Syariah</span>
+          <h1 class="hero-title">OPERASI AMANAH:<br>Ruang Kendali Siber Bank Syariah</h1>
+          <p class="subtitle">
+            Anda bertugas sebagai <strong>Digital Marketing Risk &amp; Compliance Officer</strong> di <em>Bank Syariah Amanah Nusantara</em> pada shift puncak transaksi menjelang Hari Raya. Selesaikan <strong>10 misi dalam 3 babak</strong> sebelum <em>Golden Window</em> habis!
+          </p>
+
+          <div class="brief-grid">
+            <div class="brief-card">
+              <h3>🛡️ Amanah Nasabah (70%)</h3>
+              <p>Kepercayaan publik &amp; reputasi bank syariah di ruang digital.</p>
+            </div>
+            <div class="brief-card" style="border-top-color: #38bdf8;">
+              <h3>⚖️ Kepatuhan Hukum (70%)</h3>
+              <p>Ketaatan pada UU PDP 27/2022, POJK 11/2022 &amp; POJK 22/2023.</p>
+            </div>
+            <div class="brief-card" style="border-top-color: var(--emerald);">
+              <h3>💎 Hifdzul Mal (70%)</h3>
+              <p>Keamanan dana nasabah &amp; proteksi aset pemasaran resmi.</p>
+            </div>
+          </div>
+
+          <div id="start-error" class="inline-error"></div>
+
+          <div class="form-grid">
+            <div class="input-group">
+              <label for="input-nama">Nama Lengkap</label>
+              <input type="text" id="input-nama" placeholder="Contoh: Aisyah Rahmawati" autocomplete="off">
+            </div>
+            <div class="input-group">
+              <label for="input-nim">NIM / Nama Kelompok</label>
+              <input type="text" id="input-nim" placeholder="Contoh: 220105012 / Kel. 3" autocomplete="off">
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-gold" onclick="startGame()">
+            🚀 MULAI SHIFT SEKARANG
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCREEN 2: ARENA PERMAINAN (HUD + MISI)
+           ================================================================ -->
+      <section id="screen-game" class="screen">
+        <!-- Crisis Banner (hanya muncul di Babak 3) -->
+        <div class="crisis-banner" id="crisis-banner">
+          🚨 ALERT KRISIS AKTIF · PROTOKOL DARURAT JAM 0–24 DIAKTIFKAN 🚨
+        </div>
+
+        <!-- HUD Dashboard -->
+        <div class="hud">
+          <div class="hud-top">
+            <div class="hud-mission-badge" id="hud-mission-label">BABAK 1 · MISI 1/10</div>
+            <div class="hud-stats">
+              <span class="stat-pill score" id="hud-score">SKOR: 0</span>
+              <span class="stat-pill streak" id="hud-streak">🔥 x0</span>
+              <span class="stat-pill timer" id="hud-timer">⏱️ 45d</span>
+            </div>
+          </div>
+
+          <div class="meters-grid">
+            <div class="meter-box">
+              <div class="meter-head">
+                <span>Amanah</span>
+                <span class="meter-val" id="val-amanah">70%</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill fill-amanah" id="bar-amanah"></div></div>
+            </div>
+            <div class="meter-box">
+              <div class="meter-head">
+                <span>Kepatuhan</span>
+                <span class="meter-val" id="val-kepatuhan">70%</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill fill-kepatuhan" id="bar-kepatuhan"></div></div>
+            </div>
+            <div class="meter-box">
+              <div class="meter-head">
+                <span>Hifdzul Mal</span>
+                <span class="meter-val" id="val-dana">70%</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill fill-dana" id="bar-dana"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mission Card -->
+        <div class="mission-card">
+          <span class="kicker" id="mission-kicker">RADAR MODUS SIBER</span>
+          <h2 class="mission-title" id="mission-title">Judul Misi</h2>
+          <div class="mockup-stage" id="mission-mockup"></div>
+          <p class="question-text" id="mission-question"></p>
+          <div id="mission-choices"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           SCREEN 3: LAYAR AKHIR (SERTIFIKAT & LEADERBOARD KELAS)
+           ================================================================ -->
+      <section id="screen-result" class="screen">
+        <div class="cert-card">
+          <span class="kicker">Laporan Akhir Shift · Bank Syariah Amanah Nusantara</span>
+          <h2 id="res-name" style="font-size: 1.45rem; font-weight: 800; margin-bottom: 2px;">Nama Mahasiswa</h2>
+          <p id="res-nim" style="color: var(--text-muted); font-size: 0.9rem;">NIM / Kelompok</p>
+
+          <div class="cert-rank" id="res-rank">GRANDMASTER PENJAGA AMANAH</div>
+          <div class="cert-score" id="res-score">1.350</div>
+          <p style="font-size: 0.82rem; color: var(--text-muted);">TOTAL SKOR AKHIR (TERMASUK BONUS KECEPATAN &amp; STREAK)</p>
+
+          <div class="cert-meta">
+            <div class="cert-meta-item">
+              <span class="cert-meta-label">Akurasi Misi</span>
+              <span class="cert-meta-val" id="res-accuracy">10/10 Benar</span>
+            </div>
+            <div class="cert-meta-item">
+              <span class="cert-meta-label">Streak Terbaik</span>
+              <span class="cert-meta-val" id="res-maxstreak">x10</span>
+            </div>
+            <div class="cert-meta-item">
+              <span class="cert-meta-label">Kode Verifikasi</span>
+              <span class="cert-meta-val" id="res-code">AMN-9X2K</span>
+            </div>
+          </div>
+
+          <!-- 3 Meter Akhir -->
+          <div class="meters-grid" style="text-align: left;">
+            <div class="meter-box">
+              <div class="meter-head"><span>Amanah</span><span class="meter-val" id="end-val-amanah">90%</span></div>
+              <div class="meter-track"><div class="meter-fill fill-amanah" id="end-bar-amanah"></div></div>
+            </div>
+            <div class="meter-box">
+              <div class="meter-head"><span>Kepatuhan</span><span class="meter-val" id="end-val-kepatuhan">90%</span></div>
+              <div class="meter-track"><div class="meter-fill fill-kepatuhan" id="end-bar-kepatuhan"></div></div>
+            </div>
+            <div class="meter-box">
+              <div class="meter-head"><span>Hifdzul Mal</span><span class="meter-val" id="end-val-dana">90%</span></div>
+              <div class="meter-track"><div class="meter-fill fill-dana" id="end-bar-dana"></div></div>
+            </div>
+          </div>
+
+          <div class="eval-text" id="res-eval">Evaluasi personal Anda akan muncul di sini.</div>
+
+          <div class="action-stack">
+            <button type="button" class="btn btn-gold" onclick="copyResultToWA()">
+              📋 Salin Hasil ke Grup WA Kelas
+            </button>
+            <button type="button" class="btn btn-outline" onclick="restartGame()">
+              🔄 Main Lagi
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer class="app-footer">
+      Pertemuan 15 · Pemasaran Digital · Prodi S1 Perbankan Syariah
+    </footer>
+  </div>
+
+  <!-- ====================================================================
+       MODAL UMPAN BALIK FEYNMAN
+       ==================================================================== -->
+  <div class="modal-backdrop" id="feedback-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-status">
+        <span class="status-badge correct" id="fb-status">✅ KEPUTUSAN TEPAT</span>
+        <span class="points-badge" id="fb-points">+135 POIN</span>
+      </div>
+      <div class="delta-row" id="fb-deltas"></div>
+      <div class="feynman-box">
+        <span class="feynman-label">💡 Bedah Cepat (Gaya Feynman)</span>
+        <p id="fb-explanation"></p>
+      </div>
+      <div class="tags-row" id="fb-tags"></div>
+      <button type="button" class="btn btn-gold" id="btn-next-mission" onclick="nextMission()">
+        Lanjut Misi Berikutnya →
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Copy -->
+  <div class="toast" id="toast-msg">✅ Hasil berhasil disalin! Tinggal tempel (Paste) di Grup WA Kelas.</div>
+
+  <script>
+    /* ========================================================================
+       WEB AUDIO API SOUND ENGINE (Ringan, tanpa file eksternal)
+       ======================================================================== */
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTone(freq, duration, type = 'sine', vol = 0.12, delay = 0) {
+      if (isMuted) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) { /* Abaikan jika browser memblokir audio */ }
+    }
+
+    const SFX = {
+      click: () => playTone(520, 0.07, 'triangle', 0.08),
+      correct: () => {
+        playTone(587.33, 0.12, 'sine', 0.12, 0);
+        playTone(880, 0.22, 'sine', 0.14, 0.1);
+      },
+      wrong: () => {
+        playTone(220, 0.18, 'sawtooth', 0.1, 0);
+        playTone(165, 0.28, 'sawtooth', 0.1, 0.14);
+      },
+      alarm: () => {
+        playTone(660, 0.16, 'square', 0.07, 0);
+        playTone(440, 0.16, 'square', 0.07, 0.18);
+        playTone(660, 0.2, 'square', 0.07, 0.36);
+      },
+      victory: () => {
+        playTone(523.25, 0.14, 'triangle', 0.14, 0);
+        playTone(659.25, 0.14, 'triangle', 0.14, 0.12);
+        playTone(783.99, 0.14, 'triangle', 0.14, 0.24);
+        playTone(1046.5, 0.35, 'triangle', 0.16, 0.36);
+      }
+    };
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('mute-icon').textContent = isMuted ? '🔇' : '🔊';
+      document.getElementById('mute-text').textContent = isMuted ? 'Suara Mati' : 'Suara Aktif';
+      if (!isMuted) SFX.click();
+    }
+
+    /* ========================================================================
+       DATA 10 MISI (3 BABAK)
+       ======================================================================== */
+    const MISSIONS = [
+      // ---------------- BABAK 1: RADAR MODUS SIBER ----------------
+      {
+        babak: 1,
+        babakName: 'BABAK 1 · RADAR MODUS SIBER',
+        type: 'mcq',
+        title: 'Misi 1: Pesan WhatsApp Tarif Transfer Rp150.000/Bulan',
+        mockup: `
+          <div class="mock-wa">
+            <div class="mock-wa-header">
+              <div class="mock-avatar">BS</div>
+              <div>
+                <div style="font-weight:700; color:#fff;">Info Resmi Bank Syariah (+62 813-99xx-xxxx)</div>
+                <div style="font-size:0.72rem; color:#94a3b8;">Akun Bisnis Tidak Terverifikasi</div>
+              </div>
+            </div>
+            <div class="mock-wa-body">
+              <div class="wa-bubble">
+                <strong>PENGUMUMAN PENTING!</strong><br>
+                Mulai besok tarif transfer naik dari Rp6.500 menjadi <strong>Rp150.000/bulan</strong> otomatis potong saldo. Jika tidak setuju, segera klik formulir penolakan atau pasang aplikasi resmi di bawah:
+                <div class="wa-apk">
+                  <span>📦 Cek_Tarif_Resmi.apk (4.2 MB)</span>
+                  <span style="font-weight:700;">UNDUH</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        `,
+        question: 'Nasabah mengirim tangkapan layar ini ke DM bank sambil panik. Apa identifikasi modus & respons paling tepat?',
+        options: [
+          { id: 'A', text: 'Arahkan nasabah segera klik formulir penolakan agar tidak kena potongan bulanan.' },
+          { id: 'B', text: 'Ini modus Brand Impersonation + Social Engineering (.apk penyadap OTP). Segera rilis peringatan publik lewat kanal centang biru (OBA) agar jangan pernah instal .apk atau klik tautan palsu.' },
+          { id: 'C', text: 'Abaikan saja karena sistem core banking bank aman dan tidak bisa ditembus.' }
+        ],
+        correct: 'B',
+        explanation: 'File .apk itu ibarat "mata-mata di dalam HP". Begitu terpasang, ia menyadap SMS OTP & PIN langsung dari HP nasabah—sistem banknya utuh, tapi kuncinya berpindah tangan! Bank wajib cepat mengedukasi lewat kanal centang biru (OBA).',
+        tags: ['Brand Impersonation', 'Social Engineering (.apk)', 'WhatsApp OBA', 'Hifdzul Mal'],
+        deltaWin: { amanah: 8, kepatuhan: 4, dana: 10 },
+        deltaLose: { amanah: -12, kepatuhan: -5, dana: -15 }
+      },
+      {
+        babak: 1,
+        babakName: 'BABAK 1 · RADAR MODUS SIBER',
+        type: 'mcq',
+        title: 'Misi 2: Poster Promo Haji & Kode QR Mencurigakan',
+        mockup: `
+          <div class="mock-poster">
+            <div style="flex:1; min-width:200px;">
+              <span style="background:var(--gold); color:#0b1324; font-size:0.7rem; font-weight:800; padding:2px 8px; border-radius:4px;">PROMO VIRAL MEDSOS</span>
+              <h3 style="margin:6px 0 4px; font-size:1.05rem; color:#fff;">CASHBACK HAJI &amp; UMRAH 50%!</h3>
+              <p style="font-size:0.8rem; color:#cbd5e1;">Scan QR di samping, lalu masukkan <strong>User ID, PIN, dan kode OTP</strong> untuk klaim dana langsung cair!</p>
+              <div style="margin-top:6px; font-family:var(--font-mono); font-size:0.74rem; color:#fca5a5;">🔗 https://bank-amanah-promo.xyz/login</div>
+            </div>
+            <div class="mock-qr-box">
+              <svg class="mock-qr-svg" viewBox="0 0 100 100" fill="#0f172a">
+                <rect x="5" y="5" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6"/>
+                <rect x="13" y="13" width="12" height="12"/>
+                <rect x="67" y="5" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6"/>
+                <rect x="75" y="13" width="12" height="12"/>
+                <rect x="5" y="67" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6"/>
+                <rect x="13" y="75" width="12" height="12"/>
+                <rect x="42" y="12" width="10" height="10"/><rect x="42" y="34" width="16" height="16"/>
+                <rect x="64" y="42" width="12" height="12"/><rect x="45" y="64" width="14" height="14"/>
+                <rect x="70" y="70" width="20" height="20"/><rect x="12" y="44" width="14" height="10"/>
+              </svg>
+              <div style="font-size:0.68rem; font-weight:800;">SCAN KLAIM</div>
+            </div>
+          </div>
+        `,
+        question: 'Tim monitoring menemukan poster ini beredar di grup Telegram nasabah. Langkah apa yang harus Anda ambil?',
+        options: [
+          { id: 'A', text: 'Modus Quishing (QR Phishing) & Spoofed Website. Eskalasi ke tim TI untuk takedown domain tiruan dan edukasi bahwa bank tidak pernah meminta PIN/OTP lewat tautan atau QR.' },
+          { id: 'B', text: 'Biarkan saja karena poster tersebut membantu mempromosikan produk haji secara gratis.' },
+          { id: 'C', text: 'Minta staf pemasaran mencoba login ke situs tersebut memakai akun asli untuk mengecek isinya.' }
+        ],
+        correct: 'A',
+        explanation: 'Quishing adalah pancingan phishing yang disembunyikan di balik kode QR menuju domain tiruan (.xyz). Jangan pernah uji coba pakai akun asli—langsung lapor tim TI untuk takedown domain dan beri peringatan publik.',
+        tags: ['Quishing', 'Spoofed Website', 'Monitoring Domain', 'Sadd Dzari\'ah'],
+        deltaWin: { amanah: 8, kepatuhan: 6, dana: 8 },
+        deltaLose: { amanah: -10, kepatuhan: -8, dana: -15 }
+      },
+      {
+        babak: 1,
+        babakName: 'BABAK 1 · RADAR MODUS SIBER',
+        type: 'mcq',
+        title: 'Misi 3: Email Ancaman Penghapusan Centang Biru',
+        mockup: `
+          <div class="mock-email">
+            <div class="mock-email-head">
+              <div><strong>Dari:</strong> Meta Verify Support &lt;<span style="color:#dc2626; font-family:var(--font-mono);">meta-verify-support@gmail.com</span>&gt;</div>
+              <div><strong>Subjek:</strong> [URGENT] Akun Instagram Centang Biru Anda Dihapus dalam 2 Jam!</div>
+            </div>
+            <div class="mock-email-body">
+              <p>Halo Admin Bank Syariah Amanah, sistem mendeteksi pelanggaran hak cipta. Jika tidak melakukan verifikasi ulang dalam <strong>2 jam</strong>, lencana centang biru dan akun Anda akan dihapus permanen.</p>
+              <span class="mock-fake-btn">Login &amp; Verifikasi Sekarang</span>
+            </div>
+          </div>
+        `,
+        question: 'Staf Social Media panik dan menanyakan apakah harus segera mengklik tombol login di email tersebut. Apa keputusan Anda?',
+        options: [
+          { id: 'A', text: 'Segera login lewat tombol email tersebut agar lencana centang biru bank tidak hilang.' },
+          { id: 'B', text: 'Teruskan email ke grup WA seluruh staf agar siapa pun yang sempat segera mengklik.' },
+          { id: 'C', text: 'Ini upaya Phishing untuk Account Takeover (ATO). Jangan klik tautan, cek status hanya langsung lewat Business Portfolio resmi, dan pastikan 2FA autentikator aktif.' }
+        ],
+        correct: 'C',
+        explanation: 'Perhatikan pengirimnya pakai @gmail.com—Meta resmi tidak pernah mengirim ancaman lewat Gmail gratisan! Ini jebakan klasik untuk membajak akun resmi bank (ATO). Selalu cek langsung di dashboard Business Portfolio resmi.',
+        tags: ['Phishing Admin', 'Account Takeover (ATO)', '2FA Autentikator', 'Business Portfolio'],
+        deltaWin: { amanah: 8, kepatuhan: 6, dana: 8 },
+        deltaLose: { amanah: -15, kepatuhan: -8, dana: -10 }
+      },
+
+      // ---------------- BABAK 2: SIDANG KEPATUHAN & MAQASHID ----------------
+      {
+        babak: 2,
+        babakName: 'BABAK 2 · SIDANG KEPATUHAN & MAQASHID',
+        type: 'binary',
+        title: 'Misi 4: Formulir Web KPR Syariah (Pre-checked & Bundling)',
+        mockup: `
+          <div class="mock-proposal">
+            <span class="mock-proposal-tag">PROPOSAL TIM GROWTH · FORMULIR KPR</span>
+            <p>Untuk menaikkan konversi leads KPR Syariah sebesar 30%, formulir web dirancang dengan <strong>kotak centang terisi otomatis (pre-checked)</strong> dan digabung dalam satu tombol syarat pembukaan rekening:</p>
+            <div class="mock-checkbox-row">
+              <span style="color:var(--emerald); font-size:1.1rem;">☑️</span>
+              <span><em>"Saya menyetujui syarat rekening sekaligus bersedia menerima penawaran promosi pihak ketiga."</em> (Tercentang otomatis)</span>
+            </div>
+          </div>
+        `,
+        question: 'Sebagai Compliance Officer, apakah proposal formulir web ini Anda TOLAK atau SETUJUI?',
+        correct: 'TOLAK',
+        explanation: 'Melanggar UU PDP Pasal 20–24 (kotak tercentang otomatis batal demi hukum) dan POJK 22/2023 (dilarang bundling, wajib 3 persetujuan terpisah, denda hingga Rp15 miliar). Secara syariah, menjebak persetujuan melanggar prinsip An-Taradhin (Q.S. An-Nisa: 29) dan mengandung tadlis.',
+        tags: ['UU PDP Pasal 20–24', 'POJK 22/2023', 'An-Taradhin', 'Anti-Tadlis'],
+        deltaWin: { amanah: 6, kepatuhan: 12, dana: 4 },
+        deltaLose: { amanah: -8, kepatuhan: -18, dana: -5 }
+      },
+      {
+        babak: 2,
+        babakName: 'BABAK 2 · SIDANG KEPATUHAN & MAQASHID',
+        type: 'binary',
+        title: 'Misi 5: Jadwal WhatsApp Blast Minggu Malam',
+        mockup: `
+          <div class="mock-proposal">
+            <span class="mock-proposal-tag">PROPOSAL TELEMARKETING · WA BLAST</span>
+            <p><strong>Target:</strong> 25.000 Nasabah Tabungan<br>
+            <strong>Isi:</strong> Penawaran Pembiayaan Konsumtif Hari Raya<br>
+            <strong>Jadwal Kirim:</strong> <span style="color:#fca5a5; font-weight:700;">Hari Minggu, Pukul 20.30 WIB</span> (alasan: nasabah sedang santai memegang HP di rumah).</p>
+          </div>
+        `,
+        question: 'Apakah jadwal pengiriman WhatsApp Blast promosi ini Anda TOLAK atau SETUJUI?',
+        correct: 'TOLAK',
+        explanation: 'POJK 22/2023 Pasal 39(4) huruf a tegas membatasi penawaran lewat sarana komunikasi pribadi hanya Senin–Sabtu pukul 08.00–18.00 waktu setempat di luar libur nasional. Mengganggu waktu istirahat & ibadah keluarga di Minggu malam juga mencederai etika privasi (Hifdzul \'Irdh).',
+        tags: ['POJK 22/2023 Pasal 39', 'Jam Promosi 08.00–18.00', 'Hifdzul \'Irdh'],
+        deltaWin: { amanah: 8, kepatuhan: 10, dana: 2 },
+        deltaLose: { amanah: -10, kepatuhan: -15, dana: -4 }
+      },
+      {
+        babak: 2,
+        babakName: 'BABAK 2 · SIDANG KEPATUHAN & MAQASHID',
+        type: 'binary',
+        title: 'Misi 6: Beli 15.000 Nomor Prospek Hasil Scraping',
+        mockup: `
+          <div class="mock-proposal">
+            <span class="mock-proposal-tag">PROPOSAL AGENSI LEADS · AKUISISI CEPAT</span>
+            <p>Agensi mitra menawarkan paket jalan pintas kejar target: <strong>15.000 nomor HP aktif</strong> hasil <em>scraping</em> media sosial dan pembelian database pihak ketiga hanya seharga <strong>Rp5.000.000</strong>.</p>
+          </div>
+        `,
+        question: 'Demi mengejar target bulanan, apakah pembelian database ini Anda TOLAK atau SETUJUI?',
+        correct: 'TOLAK',
+        explanation: 'Membeli atau menyedot (scraping) data pribadi tanpa izin melanggar Pasal 20 & terancam pidana Pasal 67 UU PDP (penjara hingga 5 tahun / denda Rp5 miliar, pemberatan korporasi 10x lipat!). Dalam fikih muamalah, mengambil data orang tanpa izin termasuk ghashab.',
+        tags: ['UU PDP Pasal 67 & 70', 'Anti-Scraping', 'Ghashab'],
+        deltaWin: { amanah: 6, kepatuhan: 12, dana: 6 },
+        deltaLose: { amanah: -10, kepatuhan: -20, dana: -10 }
+      },
+      {
+        babak: 2,
+        babakName: 'BABAK 2 · SIDANG KEPATUHAN & MAQASHID',
+        type: 'binary',
+        title: 'Misi 7: Kampanye Edukasi "Jagalah Hati, Jaga OTP"',
+        mockup: `
+          <div class="mock-proposal" style="border-left-color: var(--emerald);">
+            <span class="mock-proposal-tag" style="color:#34d399; background:rgba(16,185,129,0.15);">PROPOSAL TIM KONTEN · KAMPANYE PREVENTIF</span>
+            <p>Kampanye literasi keamanan digital <strong>"Jagalah Hati, Jaga OTP"</strong> dilengkapi:</p>
+            <div class="mock-checkbox-row">⬜ Formulir opt-in dengan <strong>3 kotak centang kosong terpisah</strong></div>
+            <div class="mock-checkbox-row">📅 Jadwal kirim: <strong>Selasa, Pukul 10.00 WIB</strong></div>
+            <div class="mock-checkbox-row">✅ Melewati <strong>Approval Workflow</strong> kepatuhan sebelum tayang</div>
+          </div>
+        `,
+        question: 'Bagaimana keputusan Anda terhadap proposal kampanye edukasi ini?',
+        correct: 'SETUJUI',
+        explanation: 'Sempurna! Memenuhi explicit consent UU PDP, patuh jam tayang POJK 22/2023, ada alur persetujuan berjenjang, sekaligus menjadi praktik nyata Sadd Dzari\'ah (mencegah keburukan dari hulu) dan Hifdzul Mal.',
+        tags: ['Explicit Consent', 'Approval Workflow', 'Sadd Dzari\'ah', 'Hifdzul Mal'],
+        deltaWin: { amanah: 10, kepatuhan: 10, dana: 8 },
+        deltaLose: { amanah: -8, kepatuhan: -8, dana: -5 }
+      },
+
+      // ---------------- BABAK 3: ALARM MERAH! KRISIS SIBER JAM 0–24 ----------------
+      {
+        babak: 3,
+        babakName: 'BABAK 3 · ALARM MERAH! KRISIS JAM 0–24',
+        type: 'mcq',
+        title: 'Misi 8: Jam 00.15 WIB — Instagram Resmi Bank Dibajak!',
+        mockup: `
+          <div class="mock-ig">
+            <div class="mock-ig-head">
+              <div><strong>@banksyariahamanah</strong> <span style="color:#38bdf8;">☑️</span></div>
+              <span style="color:#f87171; font-family:var(--font-mono); font-size:0.74rem;">META ADS: MASIH AKTIF</span>
+            </div>
+            <div class="mock-ig-post">
+              <div style="font-size:0.75rem; color:#fca5a5; font-family:var(--font-mono); margin-bottom:4px;">[POSTINGAN PERETAS · BARU SAJA]</div>
+              <h3 style="color:var(--gold); margin-bottom:6px;">⚡ LELANG EMAS MURAH 50% ⚡</h3>
+              <p style="font-size:0.82rem; color:#e2e8f0;">Khusus 100 orang pertama! Transfer DP sekarang ke <strong>Rekening Pribadi a.n. Bendahara Promo</strong>.</p>
+            </div>
+          </div>
+        `,
+        question: 'Akun IG centang biru dibajak (ATO) sementara iklan Meta Ads promo reguler bank masih aktif berjalan. Apa langkah darurat Jam 0–1 paling tepat?',
+        options: [
+          { id: 'A', text: 'Langsung hapus unggahan peretas secepatnya tanpa menyimpan apa pun agar bank tidak malu.' },
+          { id: 'B', text: 'Segera PAUSE seluruh iklan berbayar, amankan tangkapan layar/log sebagai alat bukti elektronik sah (Pasal 5 UU ITE) sebelum penghapusan, dan eskalasi ke CSIRT/TI.' },
+          { id: 'C', text: 'Tunggu jam kerja besok pagi pukul 08.00 WIB agar seluruh direksi sudah hadir di kantor.' }
+        ],
+        correct: 'B',
+        explanation: 'Jangan langsung hapus tanpa bukti—tangkapan layar & log adalah alat bukti sah Pasal 5 UU ITE untuk lapor Ditipidsiber Polri! Mem-pause iklan berbayar di Jam 0–1 juga mencegah blunder ketidakpekaan publik.',
+        tags: ['Protokol Jam 0–1', 'Pasal 5 UU ITE', 'CSIRT', 'Pause Ads'],
+        deltaWin: { amanah: 8, kepatuhan: 10, dana: 10 },
+        deltaLose: { amanah: -14, kepatuhan: -12, dana: -15 }
+      },
+      {
+        babak: 3,
+        babakName: 'BABAK 3 · ALARM MERAH! KRISIS JAM 0–24',
+        type: 'mcq',
+        title: 'Misi 9: Pukul 02.00 WIB — Rapat Holding Statement SCCT',
+        mockup: `
+          <div class="mock-console">
+            <div class="console-line c-red">[02:00 WIB] ALERT: Anomali sistem terdeteksi. Mobile banking dibatasi sementara.</div>
+            <div class="console-line c-gold">[02:05 WIB] SOCIAL LISTENING: 4.200 komentar panik + 12 akun CS PALSU mulai membalas nasabah!</div>
+            <div class="console-line">[02:08 WIB] CORCOMM: "Menunggu persetujuan narasi Holding Statement pertama..."</div>
+          </div>
+        `,
+        question: 'Narasi Holding Statement mana yang paling tepat menurut teori SCCT (Coombs) & Etika Syariah?',
+        options: [
+          { id: 'A', text: 'Umumkan saja "sedang pemeliharaan sistem rutin" agar publik tidak panik (Strategi Deny).' },
+          { id: 'B', text: 'Diam total di seluruh media sosial sampai sistem pulih 100%.' },
+          { id: 'C', text: 'Rilis Holding Statement jujur tentang pembatasan sementara demi pengamanan (Shidiq & Tabligh), sertakan Instructing Information cara melindungi saldo & waspada akun palsu, serta Adjusting Information empati dan kanal resmi.' }
+        ],
+        correct: 'C',
+        explanation: 'Strategi Deny ("pemeliharaan sistem") justru menghancurkan kepercayaan saat fakta terungkap. SCCT & prinsip Shidiq–Tabligh mewajibkan kejujuran terukur disertai panduan darurat (Instructing) dan empati tulus (Adjusting).',
+        tags: ['SCCT (Coombs)', 'Instructing & Adjusting Info', 'Shidiq & Tabligh'],
+        deltaWin: { amanah: 12, kepatuhan: 6, dana: 8 },
+        deltaLose: { amanah: -18, kepatuhan: -8, dana: -10 }
+      },
+      {
+        babak: 3,
+        babakName: 'BABAK 3 · ALARM MERAH! KRISIS JAM 0–24',
+        type: 'mcq',
+        title: 'Misi 10: Pukul 14.00 WIB — Audit Akses & Tenggat Regulator',
+        mockup: `
+          <div class="mock-console">
+            <div class="console-line c-gold">[14:00 WIB] HASIL AUDIT AWAL CSIRT &amp; DPO:</div>
+            <div class="console-line c-red">1. Mantan staf agensi (kontrak habis bulan lalu) masih pegang akses FULL CONTROL Ads Manager!</div>
+            <div class="console-line c-red">2. Teridentifikasi eksposur data leads dari formulir kampanye lama yang lupa dinonaktifkan.</div>
+            <div class="console-line c-green">Tenggat hukum aktif: POJK 11/2022 &amp; UU PDP 27/2022.</div>
+          </div>
+        `,
+        question: 'Apa paket tindakan kepatuhan & pemulihan yang WAJIB Anda eksekusi sekarang?',
+        options: [
+          { id: 'A', text: 'Cukup ganti password lalu bagikan sandi baru ke semua admin lewat grup WhatsApp.' },
+          { id: 'B', text: 'Lakukan Same-Day Offboarding cabut akses agensi & ubah ke Partner Access/RBAC, lapor awal insiden ke OJK maksimal ≤24 jam (POJK 11/2022), dan siapkan notifikasi tertulis UU PDP maksimal ≤3×24 jam (Pasal 46).' },
+          { id: 'C', text: 'Tutupi kejadian ini dari OJK dan nasabah agar harga saham bank tidak turun.' }
+        ],
+        correct: 'B',
+        explanation: 'Berbagi password di grup WA adalah blunder fatal! Akses mantan vendor wajib langsung dicabut (Same-Day Offboarding) dan diganti RBAC/Partner Access, lalu penuhi dua tenggat wajib hukum: OJK ≤24 jam dan notifikasi UU PDP ≤3×24 jam.',
+        tags: ['Same-Day Offboarding', 'RBAC', 'POJK 11/2022 (≤24 Jam)', 'UU PDP Pasal 46 (≤3×24 Jam)'],
+        deltaWin: { amanah: 8, kepatuhan: 12, dana: 10 },
+        deltaLose: { amanah: -12, kepatuhan: -20, dana: -12 }
+      }
+    ];
+
+    /* ========================================================================
+       GAME STATE & ENGINE
+       ======================================================================== */
+    let state = {
+      nama: '',
+      nim: '',
+      missionIndex: 0,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      correctCount: 0,
+      amanah: 70,
+      kepatuhan: 70,
+      dana: 70,
+      timeLeft: 45,
+      timerId: null,
+      locked: false,
+      verifyCode: ''
+    };
+
+    function clamp(val, min = 0, max = 100) {
+      return Math.max(min, Math.min(max, val));
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startGame() {
+      const nama = document.getElementById('input-nama').value.trim();
+      const nim = document.getElementById('input-nim').value.trim();
+      const errBox = document.getElementById('start-error');
+
+      if (!nama || !nim) {
+        errBox.textContent = '⚠️ Mohon isi Nama Lengkap dan NIM / Nama Kelompok terlebih dahulu.';
+        errBox.style.display = 'block';
+        SFX.wrong();
+        return;
+      }
+      errBox.style.display = 'none';
+      SFX.click();
+
+      state = {
+        nama,
+        nim,
+        missionIndex: 0,
+        score: 0,
+        streak: 0,
+        maxStreak: 0,
+        correctCount: 0,
+        amanah: 70,
+        kepatuhan: 70,
+        dana: 70,
+        timeLeft: 45,
+        timerId: null,
+        locked: false,
+        verifyCode: ''
+      };
+
+      document.body.classList.remove('crisis-mode');
+      showScreen('screen-game');
+      renderMission();
+    }
+
+    function updateHUD() {
+      const m = MISSIONS[state.missionIndex];
+      document.getElementById('hud-mission-label').textContent = `BABAK ${m.babak} · MISI ${state.missionIndex + 1}/${MISSIONS.length}`;
+      document.getElementById('hud-score').textContent = `SKOR: ${state.score.toLocaleString('id-ID')}`;
+      document.getElementById('hud-streak').textContent = `🔥 x${state.streak}`;
+
+      document.getElementById('val-amanah').textContent = `${state.amanah}%`;
+      document.getElementById('bar-amanah').style.width = `${state.amanah}%`;
+
+      document.getElementById('val-kepatuhan').textContent = `${state.kepatuhan}%`;
+      document.getElementById('bar-kepatuhan').style.width = `${state.kepatuhan}%`;
+
+      document.getElementById('val-dana').textContent = `${state.dana}%`;
+      document.getElementById('bar-dana').style.width = `${state.dana}%`;
+    }
+
+    function startTimer() {
+      clearInterval(state.timerId);
+      state.timeLeft = 45;
+      const timerEl = document.getElementById('hud-timer');
+      timerEl.className = 'stat-pill timer';
+      timerEl.textContent = `⏱️ ${state.timeLeft}d`;
+
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        if (state.timeLeft > 0) {
+          timerEl.textContent = `⏱️ ${state.timeLeft}d`;
+          if (state.timeLeft <= 12) {
+            timerEl.className = 'stat-pill timer warn';
+          }
+        } else {
+          clearInterval(state.timerId);
+          state.timeLeft = 0;
+          timerEl.className = 'stat-pill timer expired';
+          timerEl.textContent = '⚠️ Lewat Golden Window';
+        }
+      }, 1000);
+    }
+
+    function renderMission() {
+      state.locked = false;
+      const m = MISSIONS[state.missionIndex];
+
+      // Aktifkan mode krisis saat masuk Babak 3
+      if (m.babak === 3) {
+        if (!document.body.classList.contains('crisis-mode')) {
+          document.body.classList.add('crisis-mode');
+          SFX.alarm();
+        }
+      } else {
+        document.body.classList.remove('crisis-mode');
+      }
+
+      updateHUD();
+      startTimer();
+
+      document.getElementById('mission-kicker').textContent = m.babakName;
+      document.getElementById('mission-title').textContent = m.title;
+      document.getElementById('mission-mockup').innerHTML = m.mockup;
+      document.getElementById('mission-question').textContent = m.question;
+
+      const choicesEl = document.getElementById('mission-choices');
+      if (m.type === 'mcq') {
+        choicesEl.innerHTML = `<div class="choices-list">${
+          m.options.map(opt => `
+            <button type="button" class="choice-btn" onclick="submitAnswer('${opt.id}')">
+              <span class="choice-letter">${opt.id}</span>
+              <span>${opt.text}</span>
+            </button>
+          `).join('')
+        }</div>`;
+      } else {
+        choicesEl.innerHTML = `
+          <div class="binary-grid">
+            <button type="button" class="btn-reject" onclick="submitAnswer('TOLAK')">
+              ❌ TOLAK — LANGGAR ATURAN
+            </button>
+            <button type="button" class="btn-approve" onclick="submitAnswer('SETUJUI')">
+              ✅ SETUJUI — PATUH &amp; AMAN
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function submitAnswer(choice) {
+      if (state.locked) return;
+      state.locked = true;
+      clearInterval(state.timerId);
+
+      const m = MISSIONS[state.missionIndex];
+      const isCorrect = (choice === m.correct);
+
+      let gainedPoints = 0;
+      let delta = isCorrect ? m.deltaWin : m.deltaLose;
+
+      if (isCorrect) {
+        state.correctCount++;
+        state.streak++;
+        if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+        const base = 100;
+        const speedBonus = state.timeLeft; // max 45 poin jika cepat, 0 jika lewat Golden Window
+        const streakBonus = state.streak >= 2 ? (state.streak * 15) : 0;
+        gainedPoints = base + speedBonus + streakBonus;
+        state.score += gainedPoints;
+        SFX.correct();
+      } else {
+        state.streak = 0;
+        SFX.wrong();
+      }
+
+      state.amanah = clamp(state.amanah + delta.amanah);
+      state.kepatuhan = clamp(state.kepatuhan + delta.kepatuhan);
+      state.dana = clamp(state.dana + delta.dana);
+      updateHUD();
+
+      // Isi Modal Umpan Balik Feynman
+      const statusEl = document.getElementById('fb-status');
+      statusEl.className = `status-badge ${isCorrect ? 'correct' : 'wrong'}`;
+      statusEl.textContent = isCorrect ? '✅ KEPUTUSAN TEPAT' : '❌ KURANG TEPAT';
+
+      const ptsEl = document.getElementById('fb-points');
+      ptsEl.textContent = isCorrect
+        ? `+${gainedPoints} POIN${state.timeLeft === 0 ? ' (Tanpa Bonus Cepat)' : ''}`
+        : '+0 POIN';
+
+      const fmtDelta = (label, val) => {
+        const cls = val >= 0 ? 'delta-pos' : 'delta-neg';
+        const sign = val >= 0 ? '+' : '';
+        return `<span class="delta-chip ${cls}">${label}: ${sign}${val}%</span>`;
+      };
+      document.getElementById('fb-deltas').innerHTML =
+        fmtDelta('Amanah', delta.amanah) +
+        fmtDelta('Kepatuhan', delta.kepatuhan) +
+        fmtDelta('Hifdzul Mal', delta.dana);
+
+      document.getElementById('fb-explanation').textContent = m.explanation;
+      document.getElementById('fb-tags').innerHTML = m.tags.map(t => `<span class="law-tag">${t}</span>`).join('');
+
+      const nextBtn = document.getElementById('btn-next-mission');
+      nextBtn.textContent = state.missionIndex === MISSIONS.length - 1
+        ? '🏆 Lihat Sertifikat & Skor Akhir'
+        : 'Lanjut Misi Berikutnya →';
+
+      document.getElementById('feedback-modal').classList.add('open');
+    }
+
+    function nextMission() {
+      SFX.click();
+      document.getElementById('feedback-modal').classList.remove('open');
+      state.missionIndex++;
+      if (state.missionIndex < MISSIONS.length) {
+        renderMission();
+      } else {
+        showResultScreen();
+      }
+    }
+
+    function generateVerifyCode(nama, score) {
+      const seed = `${nama.toUpperCase()}-${score}-${Date.now().toString().slice(-4)}`;
+      let hash = 0;
+      for (let i = 0; i < seed.length; i++) {
+        hash = ((hash << 5) - hash) + seed.charCodeAt(i);
+        hash |= 0;
+      }
+      const code = Math.abs(hash).toString(36).toUpperCase().slice(0, 5).padEnd(5, 'X');
+      return `AMN-${code}`;
+    }
+
+    function getRankInfo(score) {
+      if (score >= 1200) {
+        return {
+          title: 'GRANDMASTER PENJAGA AMANAH',
+          eval: 'Luar biasa! Anda tajam membaca modus siber, disiplin mematuhi UU PDP & OJK, serta tenang memimpin komunikasi krisis berbasis SCCT dan Maqashid Syariah.'
+        };
+      } else if (score >= 900) {
+        return {
+          title: 'KOMANDAN SIBER SYARIAH',
+          eval: 'Tangguh dan sigap! Pemahaman manajemen risiko pemasaran Anda sangat baik—tingkatkan sedikit kecepatan respons sebelum Golden Window habis.'
+        };
+      } else if (score >= 600) {
+        return {
+          title: 'ANALIS RISIKO WASPADA',
+          eval: 'Cukup baik, namun masih ada celah kepatuhan atau respons krisis yang perlu diperkuat. Tinjau kembali aturan jam promosi POJK 22/2023 dan protokol SCCT.'
+        };
+      } else {
+        return {
+          title: 'PERLU AUDIT ULANG!',
+          eval: 'Risiko kebocoran dan sanksi regulasi masih tinggi! Ulangi simulasi ini dan pelajari lagi 3 lapisan kepatuhan (UU PDP, OJK, Maqashid Syariah).'
+        };
+      }
+    }
+
+    function showResultScreen() {
+      document.body.classList.remove('crisis-mode');
+      SFX.victory();
+
+      const rank = getRankInfo(state.score);
+      state.verifyCode = generateVerifyCode(state.nama, state.score);
+
+      document.getElementById('res-name').textContent = state.nama;
+      document.getElementById('res-nim').textContent = state.nim;
+      document.getElementById('res-rank').textContent = rank.title;
+      document.getElementById('res-score').textContent = state.score.toLocaleString('id-ID');
+      document.getElementById('res-accuracy').textContent = `${state.correctCount}/${MISSIONS.length} Benar`;
+      document.getElementById('res-maxstreak').textContent = `x${state.maxStreak}`;
+      document.getElementById('res-code').textContent = state.verifyCode;
+      document.getElementById('res-eval').textContent = rank.eval;
+
+      document.getElementById('end-val-amanah').textContent = `${state.amanah}%`;
+      document.getElementById('end-bar-amanah').style.width = `${state.amanah}%`;
+      document.getElementById('end-val-kepatuhan').textContent = `${state.kepatuhan}%`;
+      document.getElementById('end-bar-kepatuhan').style.width = `${state.kepatuhan}%`;
+      document.getElementById('end-val-dana').textContent = `${state.dana}%`;
+      document.getElementById('end-bar-dana').style.width = `${state.dana}%`;
+
+      showScreen('screen-result');
+    }
+
+    function copyResultToWA() {
+      SFX.click();
+      const rank = getRankInfo(state.score);
+      const text = [
+        `🛡️ *HASIL SIMULASI OPERASI AMANAH*`,
+        `Nama: ${state.nama}`,
+        `NIM/Kel: ${state.nim}`,
+        `Skor Total: *${state.score.toLocaleString('id-ID')}*`,
+        `Akurasi: ${state.correctCount}/${MISSIONS.length} Benar (Streak max x${state.maxStreak})`,
+        `Predikat: *${rank.title}*`,
+        `Meter Akhir: Amanah ${state.amanah}% | Kepatuhan ${state.kepatuhan}% | Hifdzul Mal ${state.dana}%`,
+        `Kode Verifikasi: \`${state.verifyCode}\``
+      ].join('\n');
+
+      // Gunakan textarea + execCommand('copy') agar aman di semua browser & iFrame
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('✅ Hasil berhasil disalin! Tinggal tempel (Paste) di Grup WA Kelas.');
+      } catch (e) {
+        showToast('⚠️ Gagal menyalin otomatis. Silakan screenshot kartu skor Anda.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-msg');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function restartGame() {
+      SFX.click();
+      showScreen('screen-start');
+    }
+  </script>
+</body>
+</html>
